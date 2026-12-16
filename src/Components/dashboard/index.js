@@ -700,10 +700,10 @@ function Dashboard({ language }) {
                           >
                             <div class="flex-grow-1 free-1">
                               <div class="small font-weight-bold text-primary mb-1">
-                                Drawing Manual_Odisha OBPS_v1.10
+                                Drawing Manual_Odisha OBPS_v1.12
                                 <div class="h5 pull-right">
                                   <a
-                                    href="/Deshboard/images/Drawing Manual_Odisha OBPS_v1.10.pdf"
+                                    href="/Deshboard/images/Drawing Manual_Odisha OBPS_v1.12.pdf"
                                     class="tooltip"
                                     target="_blank"
                                   >
@@ -717,7 +717,7 @@ function Dashboard({ language }) {
                                 </div>
                                 <div class="h5 pull-right">
                                   <a
-                                    href="/Deshboard/images/Drawing Manual_Odisha OBPS_v1.10.pdf"
+                                    href="/Deshboard/images/Drawing Manual_Odisha OBPS_v1.12.pdf"
                                     class="tooltip"
                                   >
                                     <span class="tooltiptext">View</span>
@@ -826,10 +826,10 @@ function Dashboard({ language }) {
                           >
                             <div class="flex-grow-1 free-1">
                               <div class="small font-weight-bold text-primary mb-1">
-                                Odisha OBPS Drawing Template_v1.10(DWG)
+                                Odisha OBPS Drawing Template_v1.11(DWG)
                                 <div class="h5 pull-right">
                                   <a
-                                    href="/Deshboard/images/Odisha OBPS Drawing Template_v1.10(DWG).dwg"
+                                    href="/Deshboard/images/Odisha OBPS Drawing Template_v1.11(DWG).dwg"
                                     class="tooltip"
                                     target="_blank"
                                   >
@@ -843,7 +843,7 @@ function Dashboard({ language }) {
                                 </div>
                                 <div class="h5 pull-right">
                                   <a
-                                    href="/Deshboard/images/Odisha OBPS Drawing Template_v1.10(DWG).dwg"
+                                    href="/Deshboard/images/Odisha OBPS Drawing Template_v1.11(DWG).dwg"
                                     class="tooltip"
                                   >
                                     <span class="tooltiptext">View</span>
@@ -858,10 +858,10 @@ function Dashboard({ language }) {
                             </div>
                             <div class="flex-grow-1 free-1">
                               <div class="small font-weight-bold text-primary mb-1">
-                                Odisha OBPS Drawing Template_v1.10(DXF)
+                                Odisha OBPS Drawing Template_v1.12(DXF)
                                 <div class="h5 pull-right">
                                   <a
-                                    href="/Deshboard/images/Odisha OBPS Drawing Template_v1.10(DXF).dxf"
+                                    href="/Deshboard/images/Odisha OBPS Drawing Template_v1.12(DXF).dxf"
                                     class="tooltip"
                                     target="_blank"
                                   >
@@ -875,7 +875,7 @@ function Dashboard({ language }) {
                                 </div>
                                 <div class="h5 pull-right">
                                   <a
-                                    href="/Deshboard/images/Odisha OBPS Drawing Template_v1.10(DXF).dxf"
+                                    href="/Deshboard/images/Odisha OBPS Drawing Template_v1.12(DXF).dxf"
                                     class="tooltip"
                                   >
                                     <span class="tooltiptext">View</span>
@@ -1412,7 +1412,7 @@ function Dashboard({ language }) {
                                 OBPAS Reference Files -PDF generation Category C&D(ZIP)
                                 <div class="h5 pull-right">
                                   <a
-                                    href="/Deshboard/images/OBPAS Reference files -PDF & Sign generation Category C&D(ZIP).zip"
+                                    href="/Deshboard/images/PDF generation Category C&D(ZIP).zip"
                                     class="tooltip"
                                     target="_blank"
                                   >
@@ -1426,7 +1426,7 @@ function Dashboard({ language }) {
                                 </div>
                                 <div class="h5 pull-right">
                                   <a
-                                    href="/Deshboard/images/OBPAS Reference files -PDF & Sign generation Category C&D(ZIP).zip"
+                                    href="/Deshboard/images/PDF generation Category C&D(ZIP).zip"
                                     class="tooltip"
                                   >
                                     <span class="tooltiptext">View</span>
@@ -1460,6 +1460,39 @@ function Dashboard({ language }) {
                                 <div class="h5 pull-right">
                                   <a
                                     href="/Deshboard/images/OBPAS Reference Files - Ancillary road for Commercial Project.zip"
+                                    class="tooltip"
+                                  >
+                                    <span class="tooltiptext">View</span>
+                                    <img
+                                      alt="bpa"
+                                      src="/Deshboard/images/view.svg"
+                                      class="fkdl"
+                                    />
+                                  </a>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div class="flex-grow-1 free-1">
+                              <div class="small font-weight-bold text-primary mb-1">
+                                Approval Metric - IDCO Specific Reference File(DXF)
+                                <div class="h5 pull-right">
+                                  <a
+                                    href="/Deshboard/images/APPROVAL METRIC_IDCO SPECIFIC_REFERENCE FILE.dxf"
+                                    class="tooltip"
+                                    target="_blank"
+                                  >
+                                    <span class="tooltiptext">Download</span>
+                                    <img
+                                      alt="bpa"
+                                      src="/Deshboard/images/download.svg"
+                                      class="fkdl"
+                                    />
+                                  </a>
+                                </div>
+                                <div class="h5 pull-right">
+                                  <a
+                                    href="/Deshboard/images/APPROVAL METRIC_IDCO SPECIFIC_REFERENCE FILE.dxf"
                                     class="tooltip"
                                   >
                                     <span class="tooltiptext">View</span>
@@ -1635,7 +1668,7 @@ function Dashboard({ language }) {
                                 OBPAS User Manual_Architect & Technical Person
                                 <div class="h5 pull-right">
                                   <a
-                                    href="/Deshboard/images/OBPAS User Manual_Architect & Technical Person_01042025.pdf"
+                                    href="/Deshboard/images/OBPAS User Manual_Architect & Technical Person.pdf"
                                     class="tooltip"
                                     target="_blank"
                                   >
@@ -1649,7 +1682,7 @@ function Dashboard({ language }) {
                                 </div>
                                 <div class="h5 pull-right">
                                   <a
-                                    href="/Deshboard/images/OBPAS User Manual_Architect & Technical Person_01042025.pdf"
+                                    href="/Deshboard/images/OBPAS User Manual_Architect & Technical Person.pdf"
                                     class="tooltip"
                                   >
                                     <span class="tooltiptext">View</span>
@@ -1949,10 +1982,48 @@ function Dashboard({ language }) {
                           >
                             <div class="flex-grow-1 free-1">
                               <div class="small font-weight-bold text-primary mb-1">
-                                BP Fee_New Condstruction.xlsx
+                                New Construction Fee Calculation.xlsx
                                 <div class="h5 pull-right">
                                   <a
-                                    href="Deshboard/images/BP Fee_New Condstruction.xlsx"
+                                    href="Deshboard/images/New Construction Fee Calculation.xlsx"
+                                    class="tooltip"
+                                    target="_blank"
+                                  >
+                                    <span class="tooltiptext">Download</span>
+                                    <img
+                                      alt="bpa"
+                                      src="/Deshboard/images/download.svg"
+                                      class="fkdl"
+                                    />
+                                  </a>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="flex-grow-1 free-1">
+                              <div class="small font-weight-bold text-primary mb-1">
+                                OC Fee Calculation.xlsx
+                                <div class="h5 pull-right">
+                                  <a
+                                    href="Deshboard/images/OC Fee Calculation.xlsx"
+                                    class="tooltip"
+                                    target="_blank"
+                                  >
+                                    <span class="tooltiptext">Download</span>
+                                    <img
+                                      alt="bpa"
+                                      src="/Deshboard/images/download.svg"
+                                      class="fkdl"
+                                    />
+                                  </a>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="flex-grow-1 free-1">
+                              <div class="small font-weight-bold text-primary mb-1">
+                                Layout Fee Calculation.xlsx
+                                <div class="h5 pull-right">
+                                  <a
+                                    href="Deshboard/images/Layout Fee Calculation.xlsx"
                                     class="tooltip"
                                     target="_blank"
                                   >

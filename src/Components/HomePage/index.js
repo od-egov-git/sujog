@@ -6,10 +6,40 @@ import PreApprovedInfoPopUp from "../PreApprovedInfoPopUp";
 import usePageLocalization from "../../utils/usePageLocalization";
 import ServicesCarousel from "../Services";
 
+// Conclave banner windows (IST, converted to UTC for zone-safe comparisons):
+//   window 1 — UAT-only preview:    2026-08-17 18:00 IST (12:30 UTC) → 2026-08-17 21:00 IST (15:30 UTC)  → "full" (register + search)
+//   window 2 — production go-live:  2026-08-18 15:00 IST (09:30 UTC) → 2026-08-20 18:00 IST (12:30 UTC)  → "full"
+//   window 3 — post-event wind-down: 2026-08-20 18:00 IST (12:30 UTC) → 2026-08-24 00:00 IST (Aug 23 18:30 UTC, end of Sunday) → "search" only
+// UAT is identified by the "-dev" segment in the hostname (matches sujog-dev.odisha.gov.in),
+// the same convention used in MenuBar for baseUrl selection.
+const CONCLAVE_WINDOW_1_START = Date.UTC(2026, 7, 17, 12, 30);
+const CONCLAVE_WINDOW_1_END = Date.UTC(2026, 7, 17, 15, 30);
+const CONCLAVE_WINDOW_2_START = Date.UTC(2026, 7, 18, 9, 30);
+const CONCLAVE_WINDOW_2_END = Date.UTC(2026, 7, 20, 12, 30);
+const CONCLAVE_WINDOW_3_END = Date.UTC(2026, 7, 23, 18, 30);
+const getConclaveBannerMode = () => {
+  const now = Date.now();
+  const isUAT = window.location.hostname.includes("-dev");
+  const inWindow1 = isUAT && now >= CONCLAVE_WINDOW_1_START && now <= CONCLAVE_WINDOW_1_END;
+  const inWindow2 = now >= CONCLAVE_WINDOW_2_START && now <= CONCLAVE_WINDOW_2_END;
+  const inWindow3 = now > CONCLAVE_WINDOW_2_END && now <= CONCLAVE_WINDOW_3_END;
+  if (inWindow1 || inWindow2) return "full";
+  if (inWindow3) return "search";
+  return null;
+};
+
 const HomePage = ({ language }) => {
   const translations = usePageLocalization(language, 'home');
   const isLoading = useSelector((state) => state.localization.isLoading);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [conclaveBannerMode, setConclaveBannerMode] = useState(getConclaveBannerMode);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setConclaveBannerMode(getConclaveBannerMode());
+    }, 60000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     const script = document.createElement("script");
@@ -50,7 +80,7 @@ const HomePage = ({ language }) => {
   return (
     <>
       <section id="hero" style={{ width: window.innerWidth }}>
-      <div style={{ height: window.innerWidth > 768 ? "35px" : "0px", backgroundColor: "#F47216", width: "100%" }}></div>
+        <div style={{ height: window.innerWidth > 768 ? "35px" : "0px", backgroundColor: "#F47216", width: "100%" }}></div>
         <div className="hero-container">
           <div
             id="heroCarousel"
@@ -180,10 +210,49 @@ const HomePage = ({ language }) => {
         </div> */}
 
       </div>
-
+      {conclaveBannerMode && (
+        <div className="conclave-banner">
+          🔔{" "}
+          {conclaveBannerMode === "full"
+            ? translations.conclaveBannerText
+            : translations.conclavePostEventText}
+          &nbsp;
+          {conclaveBannerMode === "full" && (
+            <>
+              <a
+                href="/citizen/withoutAuth/egov-usm/register"
+                className="conclave-banner-link"
+              >
+                {translations.conclaveBannerLinkText}
+              </a>
+              &nbsp;|&nbsp;
+            </>
+          )}
+          <a
+            href="/citizen/withoutAuth/egov-usm/search"
+            className="conclave-banner-link"
+          >
+            {translations.conclaveBannerSearchLinkText}
+          </a>
+        </div>
+      )}
+      <div className="rolling-banner">
+        <div className="rolling-content">
+          <span>
+            🔔 {translations.rollingMessage1} &nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;
+            🔔 {translations.rollingMessage2} &nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;
+            🔔 {translations.rollingMessage3} &nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;
+          </span>
+          <span>
+            🔔 {translations.rollingMessage1} &nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;
+            🔔 {translations.rollingMessage2} &nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;
+            🔔 {translations.rollingMessage3} &nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;
+          </span>
+        </div>
+      </div>
       <main id="main">
 
-        <section className="counts section-bg">
+        <section className="counts section-bg" style={{ position: "relative", zIndex: 100 }}>
           <div className="container">
             {/* <div className="section-title">
               <h3>{translations.importantLinksTitle}</h3>
@@ -202,77 +271,16 @@ const HomePage = ({ language }) => {
                     className="count-box2"
                     style={{
                       marginBottom: "12px",
-                      padding: "10px"
+                      padding: "10px",
+                      gap: "5px"
                     }}
                   >
                     <img
                       src="./assets/img/odishaemblem.png"
                       alt={translations.link1Title}
-                      style={{ width: "55px", height: "55px", marginLeft: "12px" }}
+                      style={{ width: "50px", height: "55px", marginLeft: "20px" }}
                     />
                     <h4 style={{ color: "#012970", marginBottom: "0px" }}>{translations.link1Title}</h4>
-                  </div>
-                </a>
-              </div>
-
-              {/* About Odisha Link */}
-              <div
-                className="col-lg-3 col-md-6 text-center"
-                data-aos="fade-up"
-                data-aos-delay="200"
-                style={{ paddingLeft: "6px", paddingRight: "6px" }}
-              >
-                <a
-                  href={translations.link2Url}
-                  rel="noreferrer"
-                  target="_blank"
-                  style={{ textDecoration: 'none' }}
-                >
-                  <div
-                    className="count-box2"
-                    style={{
-                      gap: "18px",
-                      marginBottom: "12px",
-                      padding: "10px"
-                    }}
-                  >
-                    <img
-                      src="./assets/img/about.svg"
-                      alt={translations.link1Title}
-                      style={{ width: "55px", height: "55px" }}
-                    />
-                    <h4 style={{ color: "#012970", marginBottom: "0px" }}>{translations.link2Title}</h4>
-                  </div>
-                </a>
-              </div>
-
-              {/* Odisha Online Link */}
-              <div
-                className="col-lg-3 col-md-6 text-center"
-                data-aos="fade-up"
-                data-aos-delay="400"
-                style={{ paddingLeft: "6px", paddingRight: "6px" }}
-              >
-                <a
-                  href={translations.link3Url}
-                  rel="noreferrer"
-                  target="_blank"
-                  style={{ textDecoration: 'none' }}
-                >
-                  <div
-                    className="count-box2"
-                    style={{
-                      gap: "12px",
-                      marginBottom: "12px",
-                      padding: "15px"
-                    }}
-                  >
-                    <img
-                      src="./assets/img/odishaone_logo.svg"
-                      alt={translations.link1Title}
-                      style={{ width: "60px", height: "60px" }}
-                    />
-                    <h4 style={{ color: "#012970", marginBottom: "0px" }}>{translations.link3Title}</h4>
                   </div>
                 </a>
               </div>
@@ -307,7 +315,7 @@ const HomePage = ({ language }) => {
                 </a>
               </div>
 
-              {/* Mo Sarkar Link */}
+              {/* Bhubaneswar Smart City */}
               <div
                 className="col-lg-3 col-md-6 text-center"
                 data-aos="fade-up"
@@ -334,6 +342,130 @@ const HomePage = ({ language }) => {
                       style={{ width: "50px", height: "50px", marginLeft: "12px" }}
                     />
                     <h4 style={{ color: "#012970", marginBottom: "0px" }}>{translations.link5Title}</h4>
+                  </div>
+                </a>
+              </div>
+
+              {/* Odisha One */}
+              <div
+                className="col-lg-3 col-md-6 text-center"
+                data-aos="fade-up"
+                data-aos-delay="400"
+                style={{ paddingLeft: "6px", paddingRight: "6px" }}
+              >
+                <a
+                  href={translations.link3Url}
+                  rel="noreferrer"
+                  target="_blank"
+                  style={{ textDecoration: 'none' }}
+                >
+                  <div
+                    className="count-box2"
+                    style={{
+                      gap: "12px",
+                      marginBottom: "12px",
+                      padding: "15px"
+                    }}
+                  >
+                    <img
+                      src="./assets/img/odishaone_logo.svg"
+                      alt={translations.link1Title}
+                      style={{ width: "60px", height: "60px" }}
+                    />
+                    <h4 style={{ color: "#012970", marginBottom: "0px" }}>{translations.link3Title}</h4>
+                  </div>
+                </a>
+              </div>
+
+              {/* Janasunani */}
+              <div
+                className="col-lg-3 col-md-6 text-center"
+                data-aos="fade-up"
+                data-aos-delay="200"
+                style={{ paddingLeft: "6px", paddingRight: "6px" }}
+              >
+                <a
+                  href={translations.link2Url}
+                  rel="noreferrer"
+                  target="_blank"
+                  style={{ textDecoration: 'none' }}
+                >
+                  <div
+                    className="count-box2"
+                    style={{
+                      gap: "18px",
+                      marginBottom: "12px",
+                      padding: "10px"
+                    }}
+                  >
+                    <img
+                      src="./assets/img/od-Jana-sunani.png"
+                      alt={translations.link1Title}
+                      style={{ width: "55px", height: "55px" }}
+                    />
+                    <h4 style={{ color: "#012970", marginBottom: "0px" }}>{translations.link2Title}</h4>
+                  </div>
+                </a>
+              </div>
+
+              {/* Go-Swift Link */}
+              <div
+                className="col-lg-3 col-md-6 text-center"
+                data-aos="fade-up"
+                data-aos-delay="600"
+                style={{ paddingLeft: "6px", paddingRight: "6px" }}
+              >
+                <a
+                  href={translations.link7Url}
+                  rel="noreferrer"
+                  target="_blank"
+                  style={{ textDecoration: 'none' }}
+                >
+                  <div
+                    className="count-box2"
+                    style={{
+                      gap: "18px",
+                      marginBottom: "12px",
+                      padding: "10px"
+                    }}
+                  >
+                    <img
+                      src="./assets/img/gologo.png"
+                      alt={translations.link1Title}
+                      style={{ width: "100px" }}
+                    />
+                    <h4 style={{ color: "#012970", marginBottom: "0px" }}>{translations.link7Title}</h4>
+                  </div>
+                </a>
+              </div>
+
+              {/* ORERA Link */}
+              <div
+                className="col-lg-3 col-md-6 text-center"
+                data-aos="fade-up"
+                data-aos-delay="600"
+                style={{ paddingLeft: "6px", paddingRight: "6px" }}
+              >
+                <a
+                  href={translations.link8Url}
+                  rel="noreferrer"
+                  target="_blank"
+                  style={{ textDecoration: 'none' }}
+                >
+                  <div
+                    className="count-box2"
+                    style={{
+                      gap: "20px",
+                      marginBottom: "12px",
+                      padding: "10px"
+                    }}
+                  >
+                    <img
+                      src="./assets/img/orera.png"
+                      alt={translations.link1Title}
+                      style={{ width: "55px" }}
+                    />
+                    <h4 style={{ color: "#012970", marginBottom: "0px" }}>{translations.link8Title}</h4>
                   </div>
                 </a>
               </div>
@@ -369,72 +501,11 @@ const HomePage = ({ language }) => {
                 </a>
               </div>
 
-              {/* PareshRam Link */}
-              <div
-                className="col-lg-3 col-md-6 text-center"
-                data-aos="fade-up"
-                data-aos-delay="600"
-                style={{ paddingLeft: "6px", paddingRight: "6px" }}
-              >
-                <a
-                  href={translations.link7Url}
-                  rel="noreferrer"
-                  target="_blank"
-                  style={{ textDecoration: 'none' }}
-                >
-                  <div
-                    className="count-box2"
-                    style={{
-                      gap: "18px",
-                      marginBottom: "12px",
-                      padding: "10px"
-                    }}
-                  >
-                    <img
-                      src="./assets/img/odishaemblem.png"
-                      alt={translations.link1Title}
-                      style={{ width: "50px" }}
-                    />
-                    <h4 style={{ color: "#012970", marginBottom: "0px" }}>{translations.link7Title}</h4>
-                  </div>
-                </a>
-              </div>
-
-              {/* Odisha Tender Link */}
-              <div
-                className="col-lg-3 col-md-6 text-center"
-                data-aos="fade-up"
-                data-aos-delay="600"
-                style={{ paddingLeft: "6px", paddingRight: "6px" }}
-              >
-                <a
-                  href={translations.link8Url}
-                  rel="noreferrer"
-                  target="_blank"
-                  style={{ textDecoration: 'none' }}
-                >
-                  <div
-                    className="count-box2"
-                    style={{
-                      gap: "20px",
-                      marginBottom: "12px",
-                      padding: "10px"
-                    }}
-                  >
-                    <img
-                      src="./assets/img/odishaemblem.png"
-                      alt={translations.link1Title}
-                      style={{ width: "50px" }}
-                    />
-                    <h4 style={{ color: "#012970", marginBottom: "0px" }}>{translations.link8Title}</h4>
-                  </div>
-                </a>
-              </div>
             </div>
           </div>
         </section>
 
-        <section id="about" class="about section">
+        <section id="about" class="about section" style={{ position: "relative", zIndex: 10 }}>
 
           <div class="container" data-aos="fade-up" data-aos-delay="100">
             <div class="row gy-4 justify-content-between">
@@ -547,7 +618,7 @@ const HomePage = ({ language }) => {
 
         <section class="wn-9 wn section light-background" id="wn">
           <div class="container">
-            <div class="row gy-4" style={{marginBottom: "50px"}}>
+            <div class="row gy-4" style={{ marginBottom: "50px" }}>
               <div class="col-lg-5 aos-init aos-animate" data-aos="fade-up">
                 <h2 class="wn-title">{translations.wnTitle} </h2>
                 <div style={{
@@ -558,9 +629,9 @@ const HomePage = ({ language }) => {
                   marginBottom: "25px"
                 }}></div>
                 <div class="images position-relative" data-aos="zoom-out" data-aos-delay="400">
-                    <img src="assets/img/map-2.jpg" alt="Business Meeting" class="img-fluid main-image rounded-4" />
+                  <img src="assets/img/map-2.jpg" alt="Business Meeting" class="img-fluid main-image rounded-4" />
 
-                  </div>
+                </div>
               </div>{/*<!-- End Feature Borx-->*/}
               <div class="col-xl-7 col-md-6" data-aos="zoom-in" data-aos-delay="100">
                 <div class="wn-9 wn section pad1" id="wn">
@@ -568,7 +639,7 @@ const HomePage = ({ language }) => {
                     <h2 style={{ color: "#fe7a51" }}> {translations.whatsNewTitle} <i class="icofont-arrow-right" style={{ fontSize: "30px" }}></i> </h2>
 
                     <div class="wn-item">
-                      <h3> 
+                      <h3>
                         <a
                           href={translations.award1Link}
                           rel="noreferrer"

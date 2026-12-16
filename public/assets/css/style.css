@@ -51,6 +51,12 @@ h6,
   transition: background 0.2s ease-in-out;
 }
 
+.social-backtotop-wrapper .back-to-top {
+  position: relative !important;
+  right: auto;
+  bottom: auto;
+}
+
 /*--------------------------------------------------------------
  # Top Bar
  --------------------------------------------------------------*/
@@ -156,7 +162,7 @@ h6,
 #header .logo img {
   padding: 0;
   margin: 0;
-  max-height: 40px;
+  max-height: 55px;
 }
 
 /*--------------------------------------------------------------
@@ -1869,7 +1875,7 @@ h6,
 }
 
 #header .logo img {
-  margin: 12px 0px 0px 0px;
+  margin: 0px 0px 0px 0px;
 }
 
 .about .container {
@@ -2690,4 +2696,60 @@ h6,
 .wn .wn-container .wn-item h3 a:hover {
   color: #fe7a51;
 }
- 
+
+.conclave-banner {
+  width: 100%;
+  background: #F47216;
+  color: #ffffff;
+  padding: 10px 16px;
+  margin-bottom: 2px;
+  text-align: center;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.conclave-banner-link {
+  color: #ffffff;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.conclave-banner-link:hover,
+.conclave-banner-link:focus {
+  color: #ffffff;
+  text-decoration: underline;
+  opacity: 0.9;
+}
+
+.rolling-banner {
+  width: 100%;
+  background: #012970;
+  color: #ffffff;
+  overflow: hidden;
+  white-space: nowrap;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.rolling-content {
+  display: inline-block;
+  padding-left: 0%;
+  animation: scroll-left 35s linear infinite;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+@keyframes scroll-left {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.rolling-banner:hover .rolling-content {
+  animation-play-state: paused;
+}
