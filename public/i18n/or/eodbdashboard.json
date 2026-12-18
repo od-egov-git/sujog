@@ -30,5 +30,9 @@
     "dataNotePrefix": "ଉପରୋକ୍ତ ପ୍ରଦର୍ଶିତ ତଥ୍ୟ",
     "dataNoteBetween": "ଠାରୁ",
     "dataNoteSuffix": "ପର୍ଯ୍ୟନ୍ତ ରେକର୍ଡକୁ ପ୍ରତିଫଳନ କରୁଛି",
-    "dataStartDate": "31 December 2020"
+    "dataStartDate": "31 December 2020",
+    "jointInspectionPerformanceTitle": "ମିଳିତ ନିରୀକ୍ଷଣ କାର୍ଯ୍ୟଦକ୍ଷତା ପର୍ଯ୍ୟାଲୋଚନା",
+    "nocType": "NOC ପ୍ରକାର",
+    "totalApplication": "ମୋଟ ଆବେଦନ",
+    "totalApproved": "ମୋଟ ଅନୁମୋଦିତ"
 }
