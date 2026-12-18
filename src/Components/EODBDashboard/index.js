@@ -440,6 +440,7 @@ const fetchServiceSla = () => searchDashboard("service-sla/_search?isActive=true
 // const fetchInspectionPerformance = () => searchDashboard("inspection-performance/_search", "InspectionPerformanceDetails");
 const fetchApplicationPerformance = (filters) => searchDashboard("application-performance/_search", "ApplicationPerformanceDetails", toQueryParams(filters));
 const fetchInspectionPerformance = (filters) => searchDashboard("inspection-performance/_search", "InspectionPerformanceDetails", toQueryParams(filters));
+const fetchJointInspectionPerformance = (filters) => searchDashboard("joint-inspection-performance/_search", "JointInspectionPerformanceDetails", toQueryParams(filters));
 
 const weightedMedian = (entries) => {
   const sorted = [...entries].sort((a, b) => a.value - b.value);
@@ -500,6 +501,36 @@ const aggregateTable2 = (rows) => {
   }));
 };
 
+// Joint Inspection: readable names for NOC codes (unknown codes are shown as they come).
+const NOC_TYPE_LABELS = {
+  AAI_NOC: "Airport Authority of India (AAI) NOC",
+  FIRE_NOC: "Fire NOC",
+  NMA_NOC: "National Monuments Authority (NMA) NOC"
+};
+const getNocTypeLabel = (nocType) => NOC_TYPE_LABELS[nocType] || nocType;
+
+// Joint Inspection: one row per service + NOC type; totals are added up across ULBs, districts and report dates.
+const aggregateJointInspection = (rows) => {
+  const map = new Map();
+  rows.forEach(row => {
+    const key = `${row.service}||${row.nocType}`;
+    if (!map.has(key)) {
+      map.set(key, { ...row });
+    } else {
+      const e = map.get(key);
+      e.totalApplication += row.totalApplication;
+      e.totalApproved += row.totalApproved;
+    }
+  });
+  return [...map.values()];
+};
+
+// null/undefined from the API stays null (shown as "N/A"); any other value becomes a number (invalid -> 0).
+const toNullableNumber = (v) => (v === null || v === undefined ? null : Number(v) || 0);
+
+// Adds two values, skipping nulls; the result is null only when both are null.
+const addNullable = (a, b) => (a === null ? b : b === null ? a : a + b);
+
 const aggregateTable3 = (rows) => {
   const map = new Map();
   rows.forEach(row => {
@@ -512,8 +543,10 @@ const aggregateTable3 = (rows) => {
       e.yetToConduct += row.yetToConduct;
       e.withinTime += row.withinTime;
       e.afterTimeline += row.afterTimeline;
-      e.selfCert += row.selfCert;
-      e.thirdParty += row.thirdParty;
+      // e.selfCert += row.selfCert;
+      // e.thirdParty += row.thirdParty;
+      e.selfCert = addNullable(e.selfCert, row.selfCert);
+      e.thirdParty = addNullable(e.thirdParty, row.thirdParty);
       e.within24h += row.within24h;
       e.after24h += row.after24h;
     }
@@ -633,9 +666,9 @@ const renderSLATable = (headers, rows) => {
                 >
                   <td style={{ ...styles.td, ...styles.tdFirst, ...styles.tdDivider, borderBottom: "1px solid #e6eaf0", textAlign: "left", paddingLeft: "20px" }}>{group[0][0]}</td>
                   <td style={{ ...styles.td, borderRight: "3px solid #dde4f0", borderBottom: "1px solid #e6eaf0" }}>{group[0][1]}</td>
-                  <td style={{ ...styles.td, ...styles.tdDivider, borderBottom: "1px solid #e6eaf0", textAlign: "left", paddingLeft: "20px" }}>{group[1] ? group[1][0] : ""}</td>
+                  <td style={{ ...styles.td,...styles.tdDivider, borderBottom: "1px solid #e6eaf0", textAlign: "left", paddingLeft: "20px", fontWeight: "500" }}>{group[1] ? group[1][0] : ""}</td>
                   <td style={{ ...styles.td, borderRight: "3px solid #dde4f0", borderBottom: "1px solid #e6eaf0" }}>{group[1] ? group[1][1] : ""}</td>
-                  <td style={{ ...styles.td, ...styles.tdDivider, borderBottom: "1px solid #e6eaf0", textAlign: "left", paddingLeft: "20px" }}>{group[2] ? group[2][0] : ""}</td>
+                  <td style={{ ...styles.td, ...styles.tdDivider, borderBottom: "1px solid #e6eaf0", textAlign: "left", paddingLeft: "20px", fontWeight: "500" }}>{group[2] ? group[2][0] : ""}</td>
                   <td style={{ ...styles.td, ...styles.tdLast, borderBottom: "1px solid #e6eaf0" }}>{group[2] ? group[2][1] : ""}</td>
                 </tr>
               ))
@@ -867,7 +900,9 @@ const DateInput = ({ label, value, onChange }) => {
   );
 };
 
-const FilterRow = ({ filters, setFilters, options, isMobile }) => (
+// const FilterRow = ({ filters, setFilters, options, isMobile }) => (
+// showService: set to false for reports without a Service filter (e.g. Joint Inspection).
+const FilterRow = ({ filters, setFilters, options, isMobile, showService = true }) => (
   <div
     style={{
       ...styles.filterContainer,
@@ -887,12 +922,14 @@ const FilterRow = ({ filters, setFilters, options, isMobile }) => (
       options={options.ulbs}
       getLabel={getUlbName}
     />
-    <FilterSelect
-      label="Service"
-      value={filters.service}
-      onChange={(e) => { const v = e.target.value; setFilters(f => ({ ...f, service: v })); }}
-      options={options.services}
-    />
+    {showService && (
+      <FilterSelect
+        label="Service"
+        value={filters.service}
+        onChange={(e) => { const v = e.target.value; setFilters(f => ({ ...f, service: v })); }}
+        options={options.services}
+      />
+    )}
     <DateInput
       label="From Date"
       value={filters.fromDate}
@@ -1054,6 +1091,11 @@ const EODBDashboard = () => {
   const [options2, setOptions2] = useState({ districts: [], ulbs: [], services: [] });
   const [options3, setOptions3] = useState({ districts: [], ulbs: [], services: [] });
 
+  const [jointInspectionData, setJointInspectionData] = useState([]);
+  const [filters4, setFilters4] = useState(EMPTY_FILTERS);
+  const [loading4, setLoading4] = useState(false);
+  const [options4, setOptions4] = useState({ districts: [], ulbs: [], services: [] });
+
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 768);
     window.addEventListener("resize", handleResize);
@@ -1134,6 +1176,7 @@ const EODBDashboard = () => {
   };
   useFilteredFetch(fetchApplicationPerformance, filters2, setApplicationData, setLoading2, setOptions2, "Table2");
   useFilteredFetch(fetchInspectionPerformance, filters3, setInspectionData, setLoading3, setOptions3, "Table3");
+  useFilteredFetch(fetchJointInspectionPerformance, filters4, setJointInspectionData, setLoading4, setOptions4, "Table4");
 
   // const table2Data = useMemo(() => aggregateTable2(applyFilters(applicationData, filters2).map(item => ({
   const table2Data = useMemo(() => aggregateTable2(applicationData.map(item => ({
@@ -1160,12 +1203,21 @@ const EODBDashboard = () => {
     yetToConduct: Number(item.inspectionsYetToConduct) || 0,
     withinTime: Number(item.completedWithinTime) || 0,
     afterTimeline: Number(item.completedAfterTimeline) || 0,
-    selfCert: 0,
-    thirdParty: 0,
+    // selfCert: 0,
+    // thirdParty: 0,
+    selfCert: toNullableNumber(item.enterprisesExemptedBasedOnSelfCertification),
+    thirdParty: toNullableNumber(item.enterprisesExemptedBasedOnThirdPartyCertification),
     within24h: Number(item.reportsWithin24Hours) || 0,
     after24h: Number(item.reportsAfter24Hours) || 0
   // }))), [inspectionData, filters3]);
   }))), [inspectionData]);
+
+  const table4Data = useMemo(() => aggregateJointInspection(jointInspectionData.map(item => ({
+    service: item.serviceName || "",
+    nocType: item.nocType || "",
+    totalApplication: Number(item.totalApplication) || 0,
+    totalApproved: Number(item.totalApproved) || 0
+  }))), [jointInspectionData]);
 
   const slaHeaders = [t.nameOfService, t.ortpsTimeline];
   // const slaRows = slaData.map(d => [d.service, d.timeline]);
@@ -1209,8 +1261,16 @@ const EODBDashboard = () => {
 
   const section3Rows = table3Data.map((d, i) => [
     i + 1, d.service, d.required, d.completed, d.yetToConduct,
-    d.withinTime, d.afterTimeline, "N/A", "N/A",
+    // d.withinTime, d.afterTimeline, "N/A", "N/A",
+    // d.withinTime, d.afterTimeline, d.selfCert, d.thirdParty,
+    d.withinTime, d.afterTimeline, d.selfCert ?? "N/A", d.thirdParty ?? "N/A",
     d.withinTime, d.afterTimeline
+  ]);
+
+  const section4Headers = [t.slNo, t.nameOfService, t.nocType, t.totalApplication, t.totalApproved];
+
+  const section4Rows = table4Data.map((d, i) => [
+    i + 1, d.service, getNocTypeLabel(d.nocType), d.totalApplication, d.totalApproved
   ]);
 
   return (
@@ -1261,6 +1321,10 @@ const EODBDashboard = () => {
       <SectionHeader title={t.inspectionComplianceTitle} />
       <FilterRow filters={filters3} setFilters={setFilters3} options={options3} isMobile={isMobile} />
       {loading3 ? <Loader /> : renderTable(section3Headers, section3Rows)}
+
+      <SectionHeader title={t.jointInspectionPerformanceTitle} />
+      <FilterRow filters={filters4} setFilters={setFilters4} options={options4} isMobile={isMobile} showService={false} />
+      {loading4 ? <Loader /> : renderTable(section4Headers, section4Rows)}
 
       <div style={styles.dataNote}>
         <svg

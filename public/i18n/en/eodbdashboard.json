@@ -30,5 +30,9 @@
     "dataNotePrefix": "The data displayed above reflects records from",
     "dataNoteBetween": "to",
     "dataNoteSuffix": "",
-    "dataStartDate": "31st December 2020"
+    "dataStartDate": "31st December 2020",
+    "jointInspectionPerformanceTitle": "Joint Inspection Performance Overview",
+    "nocType": "NOC Type",
+    "totalApplication": "Total Applications",
+    "totalApproved": "Total Approved"
 }
